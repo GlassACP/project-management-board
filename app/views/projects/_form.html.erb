@@ -1,0 +1,60 @@
+<%= form_with(model: project) do |form| %>
+  <% if project.errors.any? %>
+    <div class="card" style="border-color: var(--priority-high); margin-bottom: 24px;">
+      <div style="color: var(--priority-high); margin-bottom: 12px;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 8px;"><%= pluralize(project.errors.count, "error") %> prohibited this project from being saved:</h3>
+        <ul style="list-style: none; padding-left: 0;">
+          <% project.errors.each do |error| %>
+            <li style="padding: 4px 0;">• <%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="form-group">
+      <%= form.label :name, "Project Name", class: "form-label" %>
+      <%= form.text_field :name, class: "form-control", placeholder: "Enter project name" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :stage, "Stage", class: "form-label" %>
+      <%= form.select :stage, Project::ETAPAS, {}, class: "form-select" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :priority, "Priority", class: "form-label" %>
+      <%= form.select :priority, 
+          options_for_select([
+            ['High', 1], 
+            ['Medium', 2], 
+            ['Low', 3]
+          ], project.priority || 2), 
+          {}, class: "form-select" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :eta, "ETA", class: "form-label" %>
+      <%= form.date_field :eta, class: "form-control", min: Date.current.to_s %>
+      <small style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; display: block;">
+        Estimated Time of Arrival - Cannot be in the past
+      </small>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :next_activity_date, "Next Activity Date", class: "form-label" %>
+      <%= form.date_field :next_activity_date, class: "form-control" %>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <%= form.submit project.persisted? ? "Update Project" : "Create Project", 
+          class: "btn btn-primary", 
+          style: "padding: 12px 32px;" %>
+    
+    <%= link_to "Cancel", projects_path, 
+          class: "btn btn-secondary", 
+          style: "padding: 12px 24px;" %>
+  </div>
+<% end %>

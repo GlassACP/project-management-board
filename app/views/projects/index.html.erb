@@ -1,0 +1,157 @@
+<div class="container">
+  <!-- Header -->
+  <div class="card" style="margin-bottom: 30px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h1 style="font-size: 2.25rem; font-weight: 700; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+        Project Management Board
+      </h1>
+      <%= link_to 'New Project', new_project_path, class: "btn btn-primary" %>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="card" style="margin-bottom: 30px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+      <div class="card">
+        <div style="text-align: center;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 8px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+            <%= Project.count %>
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+            Total Projects
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="text-align: center;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: var(--priority-high); margin-bottom: 8px;">
+            <%= Project.where(priority: 1).count %>
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+            High Priority
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="text-align: center;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: var(--priority-medium); margin-bottom: 8px;">
+            <%= Project.where("eta < ?", Date.current + 7.days).count %>
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+            Due This Week
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="text-align: center;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: var(--priority-low); margin-bottom: 8px;">
+            <%= Project.where(stage: 'En Ejecucion').count %>
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+            In Progress
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Board -->
+  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; margin-bottom: 40px;">
+    <% [
+      { name: 'Propuesta', class: 'stage-proposal' },
+      { name: 'En Ejecucion', class: 'stage-execution' }, 
+      { name: 'Autorizacion de Cliente', class: 'stage-authorization' },
+      { name: 'Garantia', class: 'stage-warranty' }
+    ].each do |etapa| %>
+      <div class="card stage-column" style="padding: 0; overflow: hidden;">
+        <div class="stage-header <%= etapa[:class] %>" style="padding: 20px; color: white; font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden;">
+          <%= etapa[:name] %>
+          <span style="background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; backdrop-filter: blur(10px);">
+            <%= @projects.where(stage: etapa[:name]).count %>
+          </span>
+        </div>
+        <div style="padding: 20px; min-height: 600px;">
+          <% @projects.where(stage: etapa[:name]).each do |project| %>
+            <div class="card project-card fade-in-up" style="margin-bottom: 16px; position: relative; overflow: hidden; border-left: 5px solid <%= project.priority == 1 ? 'var(--priority-high)' : project.priority == 2 ? 'var(--priority-medium)' : 'var(--priority-low)' %>;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <div style="font-weight: 600; color: var(--text-primary); font-size: 1.05rem; line-height: 1.4; flex: 1; margin-right: 12px;">
+                  <%= project.name %>
+                </div>
+                <span class="priority-badge badge-<%= project.priority == 1 ? 'high' : project.priority == 2 ? 'medium' : 'low' %>">
+                  <%= project.nombre_prioridad %>
+                </span>
+              </div>
+              
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+                  <span style="color: var(--text-secondary); font-weight: 500;">ETA:</span>
+                  <span style="color: var(--text-primary); font-weight: 600;"><%= project.eta.strftime('%d/%m/%Y') %></span>
+                </div>
+                <% if project.next_activity_date %>
+                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+                    <span style="color: var(--text-secondary); font-weight: 500;">Next Activity:</span>
+                    <span style="color: var(--text-primary); font-weight: 600;"><%= project.next_activity_date.strftime('%d/%m/%Y') %></span>
+                  </div>
+                <% end %>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+                  <span style="color: var(--text-secondary); font-weight: 500;">Created:</span>
+                  <span style="color: var(--text-primary); font-weight: 600;"><%= time_ago_in_words(project.created_at) %> ago</span>
+                </div>
+              </div>
+              
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <%= link_to 'View', project, class: "btn btn-secondary", style: "padding: 6px 12px; font-size: 0.85rem;" %>
+                <%= link_to 'Edit', edit_project_path(project), class: "btn btn-secondary", style: "padding: 6px 12px; font-size: 0.85rem;" %>
+                
+                <%= form_with url: cambiar_estado_project_path(project), method: :patch, style: "flex: 1;" do |form| %>
+                  <%= form.select :nueva_etapa, 
+                        options_for_select((['Propuesta', 'En Ejecucion', 'Autorizacion de Cliente', 'Garantia'] - [project.stage])),
+                        { include_blank: 'Move to...' }, 
+                        { class: "form-select", style: "font-size: 0.85rem; padding: 6px;", onchange: "this.form.submit()" } %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          
+          <% if @projects.where(stage: etapa[:name]).empty? %>
+            <div style="text-align: center; color: var(--text-muted); padding: 60px 20px;">
+              <div style="font-size: 3rem; margin-bottom: 16px; opacity: 0.3;">📭</div>
+              <div style="font-size: 1.1rem; margin-bottom: 8px; font-weight: 600;">No projects in this stage</div>
+              <div style="font-size: 0.9rem; color: var(--text-muted);">Create a new project to get started</div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<style>
+  .stage-proposal { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+  .stage-execution { background: linear-gradient(135deg, var(--chart-2), #252632); }
+  .stage-authorization { background: linear-gradient(135deg, var(--chart-3), #a8a9c0); }
+  .stage-warranty { background: linear-gradient(135deg, var(--chart-4), #171822); }
+  
+  .stage-column:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .project-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+  }
+  
+  @media (max-width: 1200px) {
+    .container > div:last-child {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .container > div:last-child {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
